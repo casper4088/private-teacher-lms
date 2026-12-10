@@ -1,0 +1,68 @@
+# Production: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Only Nginx is exposed (80/443). See README "Serverga joylashtirish".
+x-prodenv: &prodenv
+  ENVIRONMENT: production
+  PUBLIC_API_URL: https://${DOMAIN}
+  PUBLIC_SITE_URL: https://${DOMAIN}
+  CORS_ORIGINS: https://${DOMAIN}
+  MINIO_PUBLIC_ENDPOINT: ${DOMAIN}
+  MINIO_PUBLIC_SECURE: "true"
+
+services:
+  postgres:
+    ports: !reset []
+  minio:
+    ports: !reset []
+  api:
+    ports: !reset []
+    environment:
+      <<: *prodenv
+      UVICORN_WORKERS: 4
+  worker:
+    environment: *prodenv
+  worker-video:
+    environment: *prodenv
+  bot:
+    environment: *prodenv
+  frontend:
+    ports: !reset []
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN}/api/v1
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/nginx/templates:/etc/nginx/templates:ro
+      - certbot-www:/var/www/certbot:ro
+      - letsencrypt:/etc/letsencrypt:ro
+    depends_on: [api, frontend, minio]
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - certbot-www:/var/www/certbot
+      - letsencrypt:/etc/letsencrypt
+    entrypoint: /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"
+    restart: unless-stopped
+
+  # Daily PostgreSQL backup (custom format), 14 days retention.
+  backup:
+    image: postgres:16-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes: [./backups:/backups]
+    entrypoint: /bin/sh -c "while :; do pg_dump -Fc > /backups/lms-$$(date +%Y%m%d-%H%M).dump; find /backups -name '*.dump' -mtime +14 -delete; sleep 86400; done"
+    depends_on: [postgres]
+    restart: unless-stopped
+
+volumes:
+  certbot-www:
+  letsencrypt:

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Sertifikat {{ serial }}</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "DejaVu Serif", "Liberation Serif", Georgia, serif;
+    color: #0f172a;
+    width: 297mm; height: 210mm;
+  }
+  .page {
+    position: relative; width: 297mm; height: 210mm; padding: 12mm;
+    background: #fdfcf8;
+  }
+  .frame {
+    position: relative; height: 100%;
+    border: 2.5mm solid #1e3a8a;
+    outline: 0.6mm solid #b8860b; outline-offset: -5mm;
+    padding: 14mm 20mm 12mm;
+  }
+  .corner { position: absolute; width: 22mm; height: 22mm; border-color: #b8860b; border-style: solid; }
+  .tl { top: 6mm; left: 6mm; border-width: 1mm 0 0 1mm; }
+  .tr { top: 6mm; right: 6mm; border-width: 1mm 1mm 0 0; }
+  .bl { bottom: 6mm; left: 6mm; border-width: 0 0 1mm 1mm; }
+  .br { bottom: 6mm; right: 6mm; border-width: 0 1mm 1mm 0; }
+  .org {
+    text-align: center; font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 11pt; letter-spacing: 0.08em; text-transform: uppercase; color: #1e3a8a;
+  }
+  h1 {
+    text-align: center; margin: 7mm 0 1mm; font-size: 46pt; letter-spacing: 0.12em;
+    color: #1e3a8a; font-weight: bold;
+  }
+  .subtitle { text-align: center; font-size: 13pt; color: #475569; margin-bottom: 8mm; font-style: italic; }
+  .name {
+    text-align: center; font-size: 27pt; font-weight: bold; margin: 0 auto 4mm;
+    border-bottom: 0.4mm solid #b8860b; display: block; width: 88%; padding-bottom: 2mm;
+  }
+  .text { text-align: center; font-size: 13.5pt; line-height: 1.55; margin: 0 14mm; }
+  .course { font-weight: bold; color: #1e3a8a; font-size: 16pt; }
+  .meta {
+    margin-top: 6mm; text-align: center; font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 10.5pt; color: #334155;
+  }
+  .meta span { margin: 0 5mm; }
+  .footer {
+    position: absolute; left: 20mm; right: 20mm; bottom: 12mm;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .sign { width: 85mm; font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; position: relative; }
+  .sign .line { border-top: 0.3mm solid #0f172a; padding-top: 1.5mm; margin-top: 2mm; }
+  .sign img.signature { height: 16mm; position: absolute; bottom: 9mm; left: 10mm; }
+  .sign img.seal { height: 30mm; position: absolute; bottom: -3mm; left: 45mm; opacity: 0.85; }
+  .serial-box { text-align: center; font-family: "DejaVu Sans Mono", monospace; }
+  .serial-box .label { font-size: 8.5pt; color: #64748b; font-family: "DejaVu Sans", Arial, sans-serif; }
+  .serial-box .serial { font-size: 15pt; font-weight: bold; color: #b91c1c; letter-spacing: 0.05em; }
+  .qr { text-align: center; width: 48mm; font-family: "DejaVu Sans", Arial, sans-serif; }
+  .qr img { width: 30mm; height: 30mm; }
+  .qr .hint { font-size: 7pt; color: #64748b; word-break: break-all; }
+  .extra { text-align: center; font-size: 10pt; color: #475569; margin-top: 3mm; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="frame">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+
+    <div class="org">{{ org }}</div>
+    <h1>SERTIFIKAT</h1>
+    <div class="subtitle">malaka oshirish to‘g‘risida</div>
+
+    <div class="name">{{ full_name }}</div>
+    <div class="text">
+      <span class="course">«{{ course_title }}»</span> o‘quv kursini muvaffaqiyatli tamomlagani
+      {% if hours %} ({{ hours }} akademik soat){% endif %} hamda yakuniy imtihonni
+      {{ "%.0f"|format(final_score) }}% natija bilan topshirgani uchun berildi.
+    </div>
+    {% if extra_text %}<div class="extra">{{ extra_text }}</div>{% endif %}
+    <div class="meta"><span>Berilgan sana: <b>{{ issued_date }}</b></span></div>
+
+    <div class="footer">
+      <div class="sign">
+        {% if signature %}<img class="signature" src="{{ signature }}" alt="">{% endif %}
+        {% if seal %}<img class="seal" src="{{ seal }}" alt="">{% endif %}
+        <div class="line">{{ signer_title }}{% if signer_name %}: <b>{{ signer_name }}</b>{% endif %}</div>
+      </div>
+      <div class="serial-box">
+        <div class="label">Seriya raqami</div>
+        <div class="serial">№ {{ serial }}</div>
+      </div>
+      <div class="qr">
+        <img src="{{ qr }}" alt="QR">
+        <div class="hint">Haqiqiyligini tekshiring:<br>{{ verify_url }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
