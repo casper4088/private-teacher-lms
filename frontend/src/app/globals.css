@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/*
+  Palette: "classroom board". Deep board-green for structure, cool paper for surfaces,
+  marker-yellow reserved for progress and completion, brick only for errors.
+*/
+:root {
+  --paper: #f5f7f6;
+  --surface: #ffffff;
+  --ink: #142321;
+  --muted: #5b6b68;
+  --line: #dbe3e1;
+  --board: #1f4e4a;
+  --board-deep: #163a37;
+  --board-soft: #e3eeec;
+  --marker: #f2c94c;
+  --marker-soft: #fdf3d3;
+  --brick: #b93c27;
+  --brick-soft: #fbe9e5;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-board: var(--board);
+  --color-board-deep: var(--board-deep);
+  --color-board-soft: var(--board-soft);
+  --color-marker: var(--marker);
+  --color-marker-soft: var(--marker-soft);
+  --color-brick: var(--brick);
+  --color-brick-soft: var(--brick-soft);
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+:focus-visible {
+  outline: 2px solid var(--board);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Lesson track: the one signature element. A vertical rule like a notebook margin that fills with marker. */
+.track {
+  position: relative;
+}
+.track::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--line);
+}
+
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  padding: 0.375rem 0.75rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: var(--color-board-soft); }
